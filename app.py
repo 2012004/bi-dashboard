@@ -154,3 +154,39 @@ fig3 = px.scatter(
 )
 fig3.update_xaxes(tickformat=".0%")
 right.plotly_chart(fig3, width="stretch")
+
+
+# automatic insights
+st.subheader("Key insights")
+
+by_region = data.groupby("Region")["Sales"].sum().sort_values(ascending=False)
+top_region = by_region.index[0]
+share = by_region.iloc[0] / by_region.sum() * 100
+st.info(
+    f"**{top_region}** is the top region with ${by_region.iloc[0]:,.0f} in sales "
+    f"({share:.0f}% of the total)."
+)
+
+best = by_sub.iloc[-1]
+worst = by_sub.iloc[0]
+text = f"**{best['Sub-Category']}** makes the most profit (${best['Profit']:,.0f})."
+if worst["Profit"] < 0:
+    text += f" **{worst['Sub-Category']}** loses ${abs(worst['Profit']):,.0f}."
+st.success(text)
+
+high = data[data["Discount"] > 0.2]
+if not high.empty:
+    loss_share = (high["Profit"] < 0).mean() * 100
+    st.warning(
+        f"{len(high):,} order lines have a discount above 20%, "
+        f"and {loss_share:.0f}% of them lose money."
+    )
+
+# download the filtered data
+csv = data.drop(columns=["Month"]).to_csv(index=False).encode("utf-8")
+st.download_button(
+    "Download filtered data (CSV)",
+    csv,
+    file_name="filtered_superstore.csv",
+    mime="text/csv",
+)
