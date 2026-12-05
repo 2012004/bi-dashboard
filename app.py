@@ -34,17 +34,14 @@ dates = st.sidebar.date_input(
     "Order date range",
     value=(start_default, last_day),
     min_value=first_day,
-    max_value=last_day,
-)
+    max_value=last_day,)
+
 regions = st.sidebar.multiselect(
-    "Region", sorted(df["Region"].unique()), default=sorted(df["Region"].unique())
-)
+    "Region", sorted(df["Region"].unique()), default=sorted(df["Region"].unique()))
 categories = st.sidebar.multiselect(
-    "Category", sorted(df["Category"].unique()), default=sorted(df["Category"].unique())
-)
+    "Category", sorted(df["Category"].unique()), default=sorted(df["Category"].unique()))
 segments = st.sidebar.multiselect(
-    "Segment", sorted(df["Segment"].unique()), default=sorted(df["Segment"].unique())
-)
+    "Segment", sorted(df["Segment"].unique()), default=sorted(df["Segment"].unique()))
 
 # the user may have picked only the first date so far
 if len(dates) != 2:
@@ -113,13 +110,7 @@ else:
 
 # chart 1: trend
 monthly = data.groupby("Month", as_index=False)[["Sales", "Profit"]].sum()
-fig1 = px.line(
-    monthly,
-    x="Month",
-    y=["Sales", "Profit"],
-    markers=True,
-    title="Monthly Sales and Profit",
-)
+fig1 = px.line(monthly,x="Month",y=["Sales", "Profit"],markers=True,title="Monthly Sales and Profit",)
 fig1.update_layout(yaxis_title="USD", legend_title_text="")
 st.plotly_chart(fig1, width="stretch")
 
@@ -130,28 +121,16 @@ by_sub = data.groupby("Sub-Category", as_index=False)["Profit"].sum()
 by_sub = by_sub.sort_values("Profit")
 by_sub["Result"] = by_sub["Profit"].apply(lambda x: "Profit" if x >= 0 else "Loss")
 fig2 = px.bar(
-    by_sub,
-    x="Profit",
-    y="Sub-Category",
-    orientation="h",
-    color="Result",
+    by_sub,x="Profit",y="Sub-Category",orientation="h",color="Result",
     color_discrete_map={"Profit": "#2E8B57", "Loss": "#D64545"},
-    title="Profit by Sub-Category",
-)
+    title="Profit by Sub-Category",)
+
 fig2.update_layout(showlegend=False)
 left.plotly_chart(fig2, width="stretch")
 
 # chart 3: relationship
-fig3 = px.scatter(
-    data,
-    x="Discount",
-    y="Profit",
-    color="Category",
-    opacity=0.5,
-    trendline="ols",
-    trendline_scope="overall",
-    title="Discount vs Profit",
-)
+fig3 = px.scatter(data,x="Discount",y="Profit",color="Category",opacity=0.5,trendline="ols",
+    trendline_scope="overall",title="Discount vs Profit",)
 fig3.update_xaxes(tickformat=".0%")
 right.plotly_chart(fig3, width="stretch")
 
@@ -162,10 +141,7 @@ st.subheader("Key insights")
 by_region = data.groupby("Region")["Sales"].sum().sort_values(ascending=False)
 top_region = by_region.index[0]
 share = by_region.iloc[0] / by_region.sum() * 100
-st.info(
-    f"**{top_region}** is the top region with ${by_region.iloc[0]:,.0f} in sales "
-    f"({share:.0f}% of the total)."
-)
+st.info(f"**{top_region}** is the top region with ${by_region.iloc[0]:,.0f} in sales "f"({share:.0f}% of the total).")
 
 best = by_sub.iloc[-1]
 worst = by_sub.iloc[0]
@@ -177,16 +153,11 @@ st.success(text)
 high = data[data["Discount"] > 0.2]
 if not high.empty:
     loss_share = (high["Profit"] < 0).mean() * 100
-    st.warning(
-        f"{len(high):,} order lines have a discount above 20%, "
-        f"and {loss_share:.0f}% of them lose money."
-    )
+    st.warning(f"{len(high):,} order lines have a discount above 20%, "f"and {loss_share:.0f}% of them lose money.")
 
 # download the filtered data
 csv = data.drop(columns=["Month"]).to_csv(index=False).encode("utf-8")
-st.download_button(
-    "Download filtered data (CSV)",
-    csv,
-    file_name="filtered_superstore.csv",
-    mime="text/csv",
-)
+st.download_button("Download filtered data (CSV)",csv,file_name="filtered_superstore.csv",mime="text/csv",)
+
+fig1 = px.line(monthly,x="Month",y=["Sales", "Profit"],markers=True,title="Monthly Sales and Profit",
+    color_discrete_sequence=["#4F8BF9", "#2E8B57"],)
